@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projection QR Codes - Ateliers</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .card {
+            background: #ffffff;
+            color: #0f172a;
+            padding: 36px 48px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            max-width: 460px;
+            width: 85%;
+        }
+        .badge {
+            display: inline-block;
+            background: #e2e8f0;
+            color: #475569;
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        h1 { margin: 0 0 20px 0; font-size: 28px; }
+        img {
+            width: 300px;
+            height: 300px;
+            border: 12px solid #f8fafc;
+            border-radius: 16px;
+        }
+        .url {
+            margin-top: 16px;
+            font-size: 14px;
+            color: #64748b;
+            word-break: break-all;
+        }
+        .controls {
+            display: flex;
+            gap: 16px;
+            margin-top: 28px;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #1d4ed8; }
+        select {
+            padding: 14px 16px;
+            font-size: 16px;
+            border-radius: 12px;
+            border: none;
+            background: #1e293b;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="badge" id="step-badge">Atelier 1 / 9</div>
+        <h1 id="atelier-title">Chargement...</h1>
+        <img id="qr-img" src="" alt="QR Code">
+        <div class="url" id="atelier-url"></div>
+    </div>
+
+    <div class="controls">
+        <button onclick="changerAtelier(-1)">⬅️ Précédent</button>
+        <select id="atelier-select" onchange="allerA(this.value)"></select>
+        <button onclick="changerAtelier(1)">Suivant ➡️</button>
+    </div>
+
+    <script>
+        const baseUrl = "https://github.io";
+        const ateliers = [
+            { nom: "📄 Article (Empreinte)", dossier: "article/" },
+            { nom: "📷 Captation", dossier: "captation/" },
+            { nom: "🔐 Escape Game", dossier: "escape/" },
+            { nom: "🖼️ Métadonnées EXIF", dossier: "exif/" },
+            { nom: "🔑 Mot de passe", dossier: "motdepasse/" },
+            { nom: "🎣 Phishing", dossier: "phishing/" },
+            { nom: "❓ Quizz", dossier: "quizz/" },
+            { nom: "🦠 Virus", dossier: "virus/" },
+            { nom: "📶 Wi-Fi", dossier: "wifi/" }
+        ];
+
+        let indexActuel = 0;
+        const select = document.getElementById("atelier-select");
+
+        ateliers.forEach((a, index) => {
+            const opt = document.createElement("option");
+            opt.value = index;
+            opt.textContent = `${index + 1}. ${a.nom}`;
+            select.appendChild(opt);
+        });
+
+        function afficherAtelier() {
+            const atelier = ateliers[indexActuel];
+            const url = baseUrl + atelier.dossier;
+            document.getElementById("step-badge").textContent = `Atelier ${indexActuel + 1} / ${ateliers.length}`;
+            document.getElementById("atelier-title").textContent = atelier.nom;
+            document.getElementById("atelier-url").textContent = url;
+            document.getElementById("qr-img").src = `https://qrserver.com{encodeURIComponent(url)}`;
+            select.value = indexActuel;
+        }
+
+        function changerAtelier(direction) {
+            indexActuel = (indexActuel + direction + ateliers.length) % ateliers.length;
+            afficherAtelier();
+        }
+
+        function allerA(index) {
+            indexActuel = parseInt(index);
+            afficherAtelier();
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight") changerAtelier(1);
+            if (e.key === "ArrowLeft") changerAtelier(-1);
+        });
+
+        afficherAtelier();
+    </script>
+</body>
+</html>
